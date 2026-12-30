@@ -17,7 +17,13 @@ export function normalDe(hc, forca = 2) {
   g.putImageData(dst, 0, 0); const t = new THREE.CanvasTexture(out); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
 const cor = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-const nuvens = (g, w, h, n, rmin, rmax, cor, a) => { g.save(); g.filter = 'blur(10px)'; for (let i = 0; i < n; i++) { g.fillStyle = cor.replace('A', (rnd() * a).toFixed(3)); g.beginPath(); g.arc(rnd() * w, rnd() * h, rmin + rnd() * (rmax - rmin), 0, 7); g.fill(); } g.restore(); };
+// desfoque por redução e ampliação: o Safari não aplica ctx.filter
+export function borrar(g, w, h, raio, desenha) {
+  let a = cv(Math.ceil(w / raio), Math.ceil(h / raio)), q = a.getContext('2d'); q.scale(1 / raio, 1 / raio); desenha(q);
+  for (let k = raio / 2; k > 1.5; k /= 2) { const b = cv(Math.ceil(w / k), Math.ceil(h / k)), r = b.getContext('2d'); r.imageSmoothingQuality = 'high'; r.drawImage(a, 0, 0, b.width, b.height); a = b; }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, w, h);
+}
+const nuvens = (g, w, h, n, rmin, rmax, cor, a) => borrar(g, w, h, 12, q => { for (let i = 0; i < n; i++) { q.fillStyle = cor.replace('A', (rnd() * a).toFixed(3)); q.beginPath(); q.arc(rnd() * w, rnd() * h, rmin + rnd() * (rmax - rmin), 0, 7); q.fill(); } });
 
 // borracha EPDM: grânulos claros e escuros
 export function borracha() {

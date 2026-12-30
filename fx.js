@@ -57,9 +57,9 @@ export const PRESETS = {
   neutro: { sombra: [1, 1, 1], luz: [1, 1, 1], contraste: 1.0, sat: 1.0, ganho: 1.0 },
 };
 
-export function criarFx(renderer, scene, camera) {
+export function criarFx(renderer, scene, camera, amostras = 4) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(size.x, size.y) });
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: amostras, depthTexture: new THREE.DepthTexture(size.x, size.y) });
   const composer = new EffectComposer(renderer, rt);
   const base = new RenderPass(scene, camera), motion = new MotionPass(), bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .22, .45, 1.25), grade = new ShaderPass(GradeShader), out = new OutputPass();
   [base, motion, bloom, grade, out].forEach(p => composer.addPass(p));

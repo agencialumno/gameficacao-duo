@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MOVEL, joy, fovPara, aoRedimensionar, iniciarToque } from './toque.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
@@ -10,7 +11,7 @@ const $ = id => document.getElementById(id);
 
 // ---------- renderer / cena ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOVEL ? 1.75 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
@@ -21,7 +22,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9cc8f0);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 220);
+const camera = new THREE.PerspectiveCamera(fovPara(70, innerWidth / innerHeight), innerWidth / innerHeight, 0.05, 220);
 const rig = new THREE.Group(); rig.add(camera); scene.add(rig);
 camera.position.set(0, 1.65, 0);
 
@@ -421,25 +422,27 @@ function atualizarHud() {
 // ---------- desktop: olhar, andar, clicar ----------
 const el = renderer.domElement; let down = null, arrastou = false;
 const travado = () => document.pointerLockElement === el;
-el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; arrastou = false; });
+el.addEventListener('pointerdown', e => { if (down && e.pointerId !== down.id) return; down = { id: e.pointerId, x: e.clientX, y: e.clientY }; arrastou = false; });
 el.addEventListener('pointermove', e => {
   if (renderer.xr.isPresenting) return;
   if (travado()) { if (!moving) { yaw -= e.movementX * .0022; pitch = Math.max(-1.35, Math.min(1.35, pitch - e.movementY * .0022)); } return; }
-  if (!down) return;
+  if (!down || e.pointerId !== down.id) return;
   const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 4) arrastou = true;
-  if (!moving) { yaw -= dx * .004; pitch = Math.max(-1.2, Math.min(1.2, pitch - dy * .004)); } down = { x: e.clientX, y: e.clientY };
+  if (!moving) { yaw -= dx * .005; pitch = Math.max(-1.2, Math.min(1.2, pitch - dy * .005)); } down.x = e.clientX; down.y = e.clientY;
 });
+el.addEventListener('pointercancel', () => down = null);
 el.addEventListener('pointerup', e => {
+  if (down && e.pointerId !== down.id) return;
   if (!arrastou && !renderer.xr.isPresenting) {
     const t = travado();
     raycaster.setFromCamera(t ? new THREE.Vector2(0, 0) : new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-    if (!interagir() && !t) el.requestPointerLock && el.requestPointerLock();   // clique no vazio = modo jogo (mouse preso, estilo FPS)
+    if (!interagir()) { if (e.pointerType !== 'mouse') { const hit = raycaster.intersectObjects(teleportaveis)[0]; if (hit) teleportar(hit.point); } else if (!t) el.requestPointerLock?.()?.catch?.(() => {}); }   // toque no piso = andar até lá; clique no vazio = modo jogo (mouse preso, estilo FPS)
   }
   down = null;
 });
 document.addEventListener('pointerlockchange', () => document.body.classList.toggle('fps', travado()));
 const keys = {}; addEventListener('keydown', e => keys[e.code] = true); addEventListener('keyup', e => keys[e.code] = false);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+aoRedimensionar(() => { camera.aspect = innerWidth / innerHeight; camera.fov = fovPara(70, camera.aspect); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -454,7 +457,7 @@ renderer.setAnimationLoop(() => {
   }
   if (!renderer.xr.isPresenting) {
     if (!moving && S.id) {
-      const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+      const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y, s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x;
       if (f || s) { const sp = 2.2 * dt; const [x, z] = clampP(rig.position.x + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp, rig.position.z + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp, rig.position.z); rig.position.x = x; rig.position.z = z; }
     }
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -468,7 +471,7 @@ renderer.setAnimationLoop(() => {
 imgLogo = texLogo.image;
 await preload();
 LETREIRO = await (await fetch('assets/letreiro.json')).json();
-montarHud();
+montarHud(); iniciarToque({ menu: 'Combos', dica: 'Joystick anda · arraste para olhar · toque nos pontos amarelos' });
 const pedido = (new URLSearchParams(location.search).get('combo') || 'prime').toLowerCase();
 await setCombo(ORDEM.includes(pedido) ? pedido : 'prime', true);
 $('carregando').classList.add('oculto');

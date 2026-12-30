@@ -6,7 +6,7 @@ const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w
 let sem = 11; const R = () => (sem = sem * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + R() * (b - a);
 const tex = (c, rp) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rp) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
-export function montarEntorno({ scene, world, sol, mConc, con, reb, GY, X, Z }) {
+export function montarEntorno({ scene, world, sol, mConc, con, reb, GY, X, Z, movel }) {
   const dirSol = sol.position.clone().normalize(), inst = (g, m, l, cores) => { const o = new THREE.InstancedMesh(g, m, l.length); l.forEach((x, i) => { o.setMatrixAt(i, x); if (cores) o.setColorAt(i, cores[i]); }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; world.add(o); return o; };
   const T = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V3(sx, sy, sz));
   const malha = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; world.add(o); return o; };
@@ -35,7 +35,7 @@ export function montarEntorno({ scene, world, sol, mConc, con, reb, GY, X, Z }) 
   { const j = std({ color: 0x77736a, roughness: 1 }); for (let z = -2; z < 46; z += 2) malha(new THREE.BoxGeometry(1.9, .004, .015), j, 9.05, GY + .055, z).castShadow = false; }
 
   // ---- gramado: chão com manchas + tufos instanciados com vento ----
-  const [gc, g] = tela(1024, 1024); g.fillStyle = '#74893f'; g.fillRect(0, 0, 1024, 1024); g.filter = 'blur(16px)'; for (let i = 0; i < 170; i++) { g.fillStyle = `rgba(${i % 3 ? '92,124,50' : '165,148,96'},${rr(.12, .36)})`; for (const ox of [0, 1024, -1024]) { g.beginPath(); g.arc(rr(0, 1024) + ox, rr(0, 1024), rr(20, 100), 0, 7); g.fill(); } } g.filter = 'none';
+  const [gc, g] = tela(1024, 1024); g.fillStyle = '#74893f'; g.fillRect(0, 0, 1024, 1024); M.borrar(g, 1024, 1024, 18, g => { for (let i = 0; i < 170; i++) { g.fillStyle = `rgba(${i % 3 ? '92,124,50' : '165,148,96'},${rr(.12, .36)})`; for (const ox of [0, 1024, -1024]) { g.beginPath(); g.arc(rr(0, 1024) + ox, rr(0, 1024), rr(20, 100), 0, 7); g.fill(); } } });
   for (let i = 0; i < 60000; i++) { g.fillStyle = `hsla(${rr(66, 96)},${rr(35, 60)}%,${rr(16, 44)}%,.5)`; g.fillRect(rr(0, 1024), rr(0, 1024), 1.4, rr(2, 6)); }
   const tg = tex(gc, 1); tg.repeat.set(50, 50); const chao = malha(new THREE.PlaneGeometry(500, 500), std({ map: tg, roughness: 1, envMapIntensity: .7 }), 0, GY, 0); chao.rotation.x = -Math.PI / 2; chao.castShadow = false;
   const tempo = { value: 0 }; let tufos;
@@ -50,7 +50,7 @@ export function montarEntorno({ scene, world, sol, mConc, con, reb, GY, X, Z }) 
   const mFolha = std({ map: tex(fc), alphaTest: .5, side: THREE.DoubleSide, roughness: .85, envMapIntensity: .8 }), folhas = [], cf = [];
   const moita = (x, y, z, rx, ry, rz, n, s = .7) => { for (let i = 0; i < n; i++) { const a = rr(0, 6.28), v = Math.acos(rr(-1, 1)), r = Math.cbrt(rr(.25, 1)); const py = Math.cos(v) * r; folhas.push(T(x + Math.sin(v) * Math.cos(a) * r * rx, y + py * ry, z + Math.sin(v) * Math.sin(a) * r * rz, rr(-.9, .9), rr(0, 6.28), rr(0, 6.28), s * rr(.7, 1.35))); cf.push(new THREE.Color().setScalar(.5 + (py + 1) * .32)); } };
   // muro pré-moldado
-  { const [c, k] = tela(512, 512); k.fillStyle = '#b3ada0'; k.fillRect(0, 0, 512, 512); k.filter = 'blur(12px)'; for (let i = 0; i < 60; i++) { k.fillStyle = `rgba(${i % 2 ? '90,86,76' : '205,200,188'},.22)`; k.fillRect(rr(0, 512), rr(0, 512), rr(10, 60), rr(60, 240)); } k.filter = 'none'; k.fillStyle = 'rgba(50,48,42,.75)'; for (let y = 0; y < 512; y += 102) k.fillRect(0, y, 512, 4); k.fillStyle = '#a29c90'; k.fillRect(0, 0, 34, 512); k.fillStyle = 'rgba(40,38,34,.6)'; k.fillRect(34, 0, 3, 512);
+  { const [c, k] = tela(512, 512); k.fillStyle = '#b3ada0'; k.fillRect(0, 0, 512, 512); M.borrar(k, 512, 512, 14, k => { for (let i = 0; i < 60; i++) { k.fillStyle = `rgba(${i % 2 ? '90,86,76' : '205,200,188'},.22)`; k.fillRect(rr(0, 512), rr(0, 512), rr(10, 60), rr(60, 240)); } }); k.fillStyle = 'rgba(50,48,42,.75)'; for (let y = 0; y < 512; y += 102) k.fillRect(0, y, 512, 4); k.fillStyle = '#a29c90'; k.fillRect(0, 0, 34, 512); k.fillStyle = 'rgba(40,38,34,.6)'; k.fillRect(34, 0, 3, 512);
     const muro = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), t = tex(c, 1); t.repeat.set(L / 2.5, 1); const o = malha(new THREE.BoxGeometry(L, 2.5, .14), std({ map: t, normalMap: con.normalMap, normalScale: new THREE.Vector2(.3, .3), roughness: .95 }), (x0 + x1) / 2, GY + 1.25, (z0 + z1) / 2); o.rotation.y = -Math.atan2(z1 - z0, x1 - x0); };
     muro(-X - .5, -1.2, -30, -1.2); muro(7.4, -9, 7.4, 1); muro(-30, -9, 7.4, -9); muro(7.4, -9, 40, -9);
     for (let z = -8.8; z < .9; z += .42) moita(7.35, GY + 2.45, z, .35, .42, .4, 16, .42); for (let x = -29; x < -5.5; x += 1.5) moita(x, GY + 2.7, -2.4, 1, .5 + R() * .7, .7, 14, .7); }
@@ -104,5 +104,5 @@ export function montarEntorno({ scene, world, sol, mConc, con, reb, GY, X, Z }) 
   const polen = new THREE.Points(pg, new THREE.PointsMaterial({ size: .022, color: 0xfff6d8, transparent: true, opacity: .5, depthWrite: false })); polen.frustumCulled = false; world.add(polen);
   const caixas = [[4.3, 4.9, 15.1, 15.7], [1.4, 3.2, 12.3, 12.9], [-10, -7.5, 15, 15.8], [-10.8, -9.8, 16.1, 17.1], [5.8, 6.5, 4, 4.8], [7.4, 7.6, 19.9, 20.1], [12.4, 25, 1.8, 36.2], [-30, -5.4, -1.4, -1], [7.2, 7.6, -9, 1.1]];
   return { cenaCeu, altura, bloqueado: (x, z) => x < -26 || x > 26 || z > 44 || z < -8.7 || caixas.some(([a, b, c, d]) => x > a - .25 && x < b + .25 && z > c - .25 && z < d + .25),
-    qualidade: k => { tufos.count = [12000, 28000, tufos.instanceMatrix.count][k]; }, quadro: (t, c) => { tempo.value = t; ceu.position.copy(c); for (let i = 0; i < n; i++) { pp[i * 3] += .004; if (pp[i * 3] > 11) pp[i * 3] = -13; pp[i * 3 + 1] += Math.sin(t + i) * .0012; } pg.attributes.position.needsUpdate = true; } };
+    qualidade: k => { tufos.count = (movel ? [9000, 16000, 28000] : [12000, 28000, tufos.instanceMatrix.count])[k]; }, quadro: (t, c) => { tempo.value = t; ceu.position.copy(c); for (let i = 0; i < n; i++) { pp[i * 3] += .004; if (pp[i * 3] > 11) pp[i * 3] = -13; pp[i * 3 + 1] += Math.sin(t + i) * .0012; } pg.attributes.position.needsUpdate = true; } };
 }
