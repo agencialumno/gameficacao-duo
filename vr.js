@@ -420,19 +420,24 @@ function atualizarHud() {
 
 // ---------- desktop: olhar, andar, clicar ----------
 const el = renderer.domElement; let down = null, arrastou = false;
+const travado = () => document.pointerLockElement === el;
 el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; arrastou = false; });
 el.addEventListener('pointermove', e => {
-  if (!down || renderer.xr.isPresenting) return;
+  if (renderer.xr.isPresenting) return;
+  if (travado()) { if (!moving) { yaw -= e.movementX * .0022; pitch = Math.max(-1.35, Math.min(1.35, pitch - e.movementY * .0022)); } return; }
+  if (!down) return;
   const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 4) arrastou = true;
   if (!moving) { yaw -= dx * .004; pitch = Math.max(-1.2, Math.min(1.2, pitch - dy * .004)); } down = { x: e.clientX, y: e.clientY };
 });
 el.addEventListener('pointerup', e => {
   if (!arrastou && !renderer.xr.isPresenting) {
-    raycaster.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-    if (!interagir()) { const hit = raycaster.intersectObjects(teleportaveis)[0]; if (hit) teleportar(hit.point); }
+    const t = travado();
+    raycaster.setFromCamera(t ? new THREE.Vector2(0, 0) : new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+    if (!interagir() && !t) el.requestPointerLock && el.requestPointerLock();   // clique no vazio = modo jogo (mouse preso, estilo FPS)
   }
   down = null;
 });
+document.addEventListener('pointerlockchange', () => document.body.classList.toggle('fps', travado()));
 const keys = {}; addEventListener('keydown', e => keys[e.code] = true); addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 

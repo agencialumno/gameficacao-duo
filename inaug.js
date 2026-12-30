@@ -393,12 +393,13 @@ const teclas = {};
 addEventListener('keydown', e => { teclas[e.code] = true; if (e.code === 'KeyC') iniciarCinema(); if (e.code === 'KeyG') alternaFx(); if (st.cinema && e.code === 'Escape') { st.cinema = false; document.body.classList.remove('cinema'); } });
 addEventListener('keyup', e => teclas[e.code] = false);
 const el = renderer.domElement; let down = null, arrastou = false;
-el.addEventListener('pointerdown', e => { if (st.cinema) { st.cinema = false; document.body.classList.remove('cinema'); } down = { x: e.clientX, y: e.clientY }; arrastou = false; el.setPointerCapture(e.pointerId); tweenId++; });
-el.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 3) arrastou = true; st.yaw -= dx * .0042; st.pitch = THREE.MathUtils.clamp(st.pitch - dy * .0042, -1.3, 1.3); down = { x: e.clientX, y: e.clientY }; });
-el.addEventListener('pointerup', e => { if (down && !arrastou) {
-  const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-  const pt = new THREE.Vector3(); if (r.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pt) && pt.distanceTo(st.pos) < 25) caminhar(pt.x, pt.z); }
-  down = null; });
+const travado = () => document.pointerLockElement === el;
+el.addEventListener('pointerdown', e => { if (st.cinema) { st.cinema = false; document.body.classList.remove('cinema'); } down = { x: e.clientX, y: e.clientY }; arrastou = false; tweenId++; });
+el.addEventListener('pointermove', e => {
+  if (travado()) { st.yaw -= e.movementX * .0022; st.pitch = THREE.MathUtils.clamp(st.pitch - e.movementY * .0022, -1.35, 1.35); return; }
+  if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 3) arrastou = true; st.yaw -= dx * .0042; st.pitch = THREE.MathUtils.clamp(st.pitch - dy * .0042, -1.3, 1.3); down = { x: e.clientX, y: e.clientY }; });
+el.addEventListener('pointerup', e => { if (down && !arrastou && !travado() && !renderer.xr.isPresenting) el.requestPointerLock && el.requestPointerLock(); down = null; });   // clique = modo jogo (mouse preso, estilo FPS); ESC solta
+document.addEventListener('pointerlockchange', () => document.body.classList.toggle('fps', travado()));
 async function caminhar(x, z) {
   const p = new THREE.Vector3(x, 1.7, z), de = st.pos.clone(); const cruza = dentro() !== (z < Z - .15);
   if (cruza) { if (dentro()) { await irPara(0, Z - .6, 1); await irPara(0, Z + 1, 1.2); } else { await irPara(0, Z + 2.2, 1.2); await irPara(0, Z - .2, 1.2); } }

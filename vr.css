@@ -20,3 +20,5 @@ canvas{display:block;touch-action:none}
 #carregando.oculto{opacity:0;pointer-events:none}
 #VRButton{background:#fed205!important;color:#000!important;font-weight:700!important;border:0!important;border-radius:8px!important;pointer-events:auto;bottom:90px!important}
 @media(max-width:700px){#combos button{padding:9px 10px;font-size:12px}#ajuda{display:none}}
+body.fps #ajuda{opacity:0}
+body.fps::after,body.fps2::after{content:"";position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fed205;box-shadow:0 0 0 1.5px #000,0 0 8px #fed205;pointer-events:none;z-index:30}
