@@ -15,7 +15,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
 document.body.appendChild(renderer.domElement);
-const vrBtn = VRButton.createButton(renderer); document.body.appendChild(vrBtn);
+const vrBtn = VRButton.createButton(renderer); navigator.xr?.isSessionSupported?.('immersive-vr').then(ok => ok && document.body.appendChild(vrBtn)).catch(() => {});   // o botão só aparece quando há óculos
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9cc8f0);

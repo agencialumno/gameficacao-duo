@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { rackHalteres, bancoAjustavel } from './pecas.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const std = (c, m, r, extra = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, side: THREE.DoubleSide, ...extra });
-const MAT = {
+export const MAT = {
   grafite: std(0x474a50, .6, .42),
   cromo: std(0xbfc3ca, .95, .2),
   vermelho: std(0xb3202a, .1, .55),
@@ -14,7 +15,7 @@ const MAT = {
 export const TIPOS = {
   esteira: { m: 'esteira' }, bike: { m: 'bike', r: -90 }, spinning: { m: 'spinning', r: -90 }, ergo: { m: 'ergo', r: 90 },
   eliptico: { m: 'eliptico', r: -90 }, stair: { m: 'stair' }, step: { m: 'step' },
-  rackHalt: { m: 'rackdumbell' }, banco: { m: 'bancomulti' }, bancoSup: { m: 'bancosupino' },
+  rackHalt: { comp: true, fp: [1.62, .62] }, banco: { comp: true, fp: [.6, 1.35] }, bancoSup: { m: 'bancosupino' },
   smith: { m: 'smith' }, crossang: { m: 'crossang' }, legpress: { m: 'legpress' }, adut: { m: 'adut' }, flex: { m: 'flex' },
   peit: { m: 'peit' }, pulley: { m: 'pulley' }, gluteo: { m: 'gluteo' }, elev: { m: 'elev' }, desenv: { m: 'desenv' }, puxadaalta: { m: 'puxadaalta' },
   suportehalteres: { m: 'suportehalteres' }, suportebarras: { m: 'suportebarras' },
@@ -42,7 +43,9 @@ export function criar(tipo) {
   const d = TIPOS[tipo]; if (!d) throw new Error('tipo desconhecido: ' + tipo);
   const g = new THREE.Group();
   if (!d.comp) { g.add(peca(d.m, null, d.r || 0)); return g; }
-  if (tipo === 'anilhas') {
+  if (tipo === 'rackHalt') g.add(rackHalteres());
+  else if (tipo === 'banco') g.add(bancoAjustavel());
+  else if (tipo === 'anilhas') {
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const p = peca('anilha'); p.rotation.x = -Math.PI / 2; p.position.set(s * .25, .015 + i * .032, 0); g.add(p); }
   } else if (tipo === 'colchonetes') {
     [0, 1].forEach(i => { const p = peca('colchonete', i ? 'amarelo' : 'grafite'); p.position.set(0, i * .055, 0); g.add(p); });

@@ -7,3 +7,8 @@ body.cinema #barra{pointer-events:none}
 #btn-cinema,#btn-fachada,#btn-fx{pointer-events:auto;cursor:pointer;font:700 15px Roboto,Arial,sans-serif;letter-spacing:1px;border:2px solid #fed205;border-radius:8px;padding:9px 16px;color:#fff;background:#1a1a1a}
 #btn-cinema{background:#fed205;color:#000}
 #btn-fx.ativo{background:#fed205;color:#000}
+#stats{background:rgba(0,0,0,.62);border:1px solid #fed205;border-radius:8px;padding:8px 14px}
+#ajuda{background:rgba(0,0,0,.45);padding:3px 10px;border-radius:6px;opacity:.85;bottom:6px}
+#logo{background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;top:12px;left:12px}
+body.fps #barra{opacity:0;pointer-events:none}
+body.fps #barra *{pointer-events:none}

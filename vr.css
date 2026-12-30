@@ -22,3 +22,5 @@ canvas{display:block;touch-action:none}
 @media(max-width:700px){#combos button{padding:9px 10px;font-size:12px}#ajuda{display:none}}
 body.fps #ajuda{opacity:0}
 body.fps::after,body.fps2::after{content:"";position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fed205;box-shadow:0 0 0 1.5px #000,0 0 8px #fed205;pointer-events:none;z-index:30}
+.link-pagina{pointer-events:auto;font:700 14px Roboto,Arial,sans-serif;color:#fed205;background:rgba(0,0,0,.75);border:1px solid #fed205;border-radius:8px;padding:11px 14px;text-decoration:none}
+.link-pagina:hover{background:#fed205;color:#000}
