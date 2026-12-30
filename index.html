@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo Fitness – Tour VR</title>
+<link rel="stylesheet" href="vr.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">
+  <img id="logo" src="assets/logo.png" alt="Duo Fitness">
+  <div id="stats"></div>
+  <div id="barra">
+    <div id="combos"></div>
+    <button id="btn-tour">▶ Tour guiado</button>
+    <button id="btn-porta">Entrar na academia</button>
+  </div>
+  <div id="ajuda">Arraste para olhar · clique no piso para andar · WASD / setas · clique nos pontos amarelos</div>
+</div>
+<div id="carregando">
+  <img src="assets/logo.png" alt="Duo Fitness">
+  <div id="carregando-txt">Carregando…</div>
+</div>
+<script src="check.js"></script>
+<script type="module" src="vr.js"></script>
+</body>
+</html>

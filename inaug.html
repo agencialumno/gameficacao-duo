@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo Fitness – Academia inaugurada (100 m²)</title>
+<link rel="stylesheet" href="vr.css">
+<link rel="stylesheet" href="inaug.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">
+  <img id="logo" src="assets/logo.png" alt="Duo Fitness">
+  <div id="stats"><b>Academia Duo Fitness</b><span>100 m² · 14,3 × 7,0 m</span></div>
+  <div id="barra">
+    <button id="btn-cinema">▶ Tour cinematográfico</button>
+    <button id="btn-fachada">Fachada</button>
+    <button id="btn-porta">Entrar na academia</button>
+    <button id="btn-fx" class="ativo">Gráficos: Cinema</button>
+  </div>
+  <div id="ajuda">Arraste para olhar · clique no piso para andar · WASD / setas · <b>C</b> inicia o tour · <b>G</b> alterna os gráficos</div>
+</div>
+<div id="carregando">
+  <img src="assets/logo.png" alt="Duo Fitness">
+  <div id="carregando-txt">Carregando…</div>
+</div>
+<script src="check.js"></script>
+<script type="module" src="inaug.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+#stats{display:flex;flex-direction:column;gap:2px}
+#stats span{font-size:12px;opacity:.75;font-weight:400}
+#btn-fx.ativo{background:#fed205;color:#000}
+body.cinema #barra,body.cinema #ajuda,body.cinema #stats{opacity:0;pointer-events:none;transition:opacity .6s}
+body.cinema #barra{pointer-events:none}
+#btn-cinema{background:#fed205;color:#000;font-weight:700}
+#btn-cinema,#btn-fachada,#btn-fx{pointer-events:auto;cursor:pointer;font:700 15px Roboto,Arial,sans-serif;letter-spacing:1px;border:2px solid #fed205;border-radius:8px;padding:9px 16px;color:#fff;background:#1a1a1a}
+#btn-cinema{background:#fed205;color:#000}
+#btn-fx.ativo{background:#fed205;color:#000}
